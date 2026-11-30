@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "C:/Users/ASUS/AppData/Local/Temp/opencode/phase3-build",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "incremental": false,
+    "plugins": []
+  },
+  "include": [
+    "src/domain/**/*.ts",
+    "src/application/**/*.ts",
+    "src/infrastructure/dashboard/**/*.ts",
+    "src/presentation/features/dashboard/format.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

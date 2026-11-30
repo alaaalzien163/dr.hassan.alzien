@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "C:/Users/ASUS/AppData/Local/Temp/opencode/phase6-build",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "incremental": false,
+    "plugins": []
+  },
+  "include": [
+    "src/domain/**/*.ts",
+    "src/application/result.ts",
+    "src/application/service-error.ts",
+    "src/application/validation/service.ts",
+    "src/application/use-cases/services/**/*.ts",
+    "src/infrastructure/services/**/*.ts",
+    "src/presentation/features/services/lib/**/*.ts",
+    "src/types/database.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

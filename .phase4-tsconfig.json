@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "C:/Users/ASUS/AppData/Local/Temp/opencode/phase4-build",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "incremental": false,
+    "plugins": []
+  },
+  "include": [
+    "src/domain/**/*.ts",
+    "src/application/**/*.ts",
+    "src/infrastructure/patients/**/*.ts",
+    "src/presentation/features/patients/lib/**/*.ts",
+    "src/presentation/features/patients/actions/patient-action-types.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

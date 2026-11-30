@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "C:/Users/ASUS/AppData/Local/Temp/opencode/phase2-build",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "incremental": false,
+    "plugins": []
+  },
+  "include": [
+    "src/domain/**/*.ts",
+    "src/application/**/*.ts",
+    "src/infrastructure/clinic/**/*.ts",
+    "src/presentation/features/settings/actions/error-mapping.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

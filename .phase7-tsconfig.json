@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "C:/Users/ASUS/AppData/Local/Temp/opencode/phase7-build",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "incremental": false,
+    "plugins": []
+  },
+  "include": [
+    "src/domain/**/*.ts",
+    "src/application/result.ts",
+    "src/application/invoice-error.ts",
+    "src/application/validation/invoice.ts",
+    "src/application/use-cases/invoices/**/*.ts",
+    "src/application/use-cases/payments/**/*.ts",
+    "src/infrastructure/invoices/**/*.ts",
+    "src/infrastructure/payments/**/*.ts",
+    "src/presentation/features/invoices/lib/**/*.ts",
+    "src/types/database.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}
