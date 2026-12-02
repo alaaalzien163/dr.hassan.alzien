@@ -10,7 +10,7 @@ import {
   timeToMinutes,
 } from "@/domain/policies/appointment";
 import { isValidDateOnly, sanitizePatientSearch } from "@/domain/policies/patient";
-import { isValidTime } from "@/domain/policies/working-hours";
+import { isValidTime } from "@/domain/policies/time";
 
 export const APPOINTMENT_PAGE_SIZE = 10;
 export const APPOINTMENT_MAX_PAGE = 10_000;

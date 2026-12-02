@@ -20,11 +20,7 @@
     "close": "Close",
     "menu": "Menu",
     "accountMenu": "Account menu",
-    "active": "Active",
-    "modulePlannedTitle": "This module is ready to connect",
-    "modulePlannedSubtitle": "The screen exists inside the app shell; its content waits for the approved database schema.",
-    "modulePlannedBody": "The logic for this module is not built yet, and no sample numbers or records are shown. Screens and operations are implemented after the real database schema is approved.",
-    "modulePlannedNote": "Next step: approve the schema via docs/sql/00-inspect-schema.sql"
+    "active": "Active"
   },
   "Auth": {
     "title": "Sign in",
@@ -96,7 +92,6 @@
     "services": "Services",
     "invoices": "Invoices",
     "payments": "Payments",
-    "reports": "Reports",
     "settings": "Settings",
     "auditLogs": "Audit logs",
     "soon": "Soon",
@@ -212,7 +207,7 @@
   },
   "Settings": {
     "title": "Clinic settings",
-    "description": "Clinic identity, language, region, invoicing and working hours.",
+    "description": "Clinic identity, language, region and invoicing.",
     "save": "Save changes",
     "saving": "Saving…",
     "saved": "Changes saved.",
@@ -226,7 +221,6 @@
       "network": "The database could not be reached. Check your connection and try again.",
       "not_found": "The requested record was not found. Refresh the page and try again.",
       "conflict": "This change conflicts with another record. Review the values and try again.",
-      "overlap": "This period overlaps another period on the same day.",
       "storage_failed": "The operation on clinic files failed. Try again.",
       "upload_failed": "The logo could not be uploaded. Try again.",
       "logo_missing": "Choose an image file first.",
@@ -240,10 +234,7 @@
       "too_long": "This value is too long.",
       "invalid_country": "Use a 2-letter country code, for example SA.",
       "invalid_currency": "Use a 3-letter currency code, for example SAR.",
-      "invalid_timezone": "Choose a valid timezone.",
-      "invalid_time": "Enter a valid time.",
-      "invalid_range": "Closing time must be after the opening time.",
-      "weekday": "Choose a valid weekday."
+      "invalid_timezone": "Choose a valid timezone."
     },
     "warnings": {
       "timezoneTitle": "Timezone is not set",
@@ -319,29 +310,6 @@
       "prefixHint": "Optional",
       "prefixPlaceholder": "INV-",
       "notIssued": "No invoices are issued in this release. The prefix is stored for later use only."
-    },
-    "hours": {
-      "title": "Working hours",
-      "description": "Add more than one period per day. Periods on the same day must not overlap.",
-      "timezoneWarning": "Set the timezone first so working hours are calculated correctly.",
-      "closed": "Closed",
-      "periods": "{count, plural, =0 {No periods} one {# period} other {# periods}}",
-      "emptyDay": "No working periods on this day.",
-      "opensAt": "From",
-      "closesAt": "To",
-      "addPeriod": "Add period",
-      "savePeriod": "Save period",
-      "deletePeriod": "Delete period",
-      "confirmDelete": "Delete this working period?"
-    },
-    "weekdays": {
-      "0": "Sunday",
-      "1": "Monday",
-      "2": "Tuesday",
-      "3": "Wednesday",
-      "4": "Thursday",
-      "5": "Friday",
-      "6": "Saturday"
     }
   },
   "Patients": {
@@ -557,12 +525,8 @@
       "appointmentCount": "{count} appointments",
       "noAppointments": "No appointments on this day.",
       "availableTimes": "Available times",
-      "closed": "Closed",
-      "closedDescription": "The clinic is closed on this day. Choose another day.",
-      "openHours": "Working hours",
-      "noAvailableTimes": "No free times remain within the working hours.",
-      "addAt": "Book {time}",
-      "weekClosed": "Closed"
+      "noAvailableTimes": "No free times remain on this day.",
+      "addAt": "Book {time}"
     },
     "list": {
       "heading": "Appointments list",
@@ -599,7 +563,7 @@
     },
     "form": {
       "createTitle": "New appointment",
-      "createDescription": "Choose the patient, date, and time. The whole appointment must fit inside the clinic working hours.",
+      "createDescription": "Choose the patient, date, and time.",
       "editTitle": "Edit appointment",
       "editDescription": "Update the fields below. Unchanged values keep their current data.",
       "patient": "Patient",
@@ -618,9 +582,6 @@
       "reasonPlaceholder": "Optional reason for the visit",
       "notes": "Notes",
       "notesPlaceholder": "Optional internal notes",
-      "closedDay": "The clinic is closed on this day.",
-      "outsideHours": "The selected time is outside the clinic working hours.",
-      "openPeriod": "Working hours: {periods}",
       "save": "Save appointment",
       "saving": "Saving…",
       "cancel": "Cancel"
@@ -682,7 +643,6 @@
       "not_found": "The appointment could not be found.",
       "not_available": "The appointment or patient is no longer available. Reload and try again.",
       "patient_not_found": "The patient could not be found or is archived.",
-      "outside_working_hours": "The appointment must fit inside the clinic working hours.",
       "conflict": "Another appointment already occupies this time.",
       "invalid_time_range": "The end time must be after the start time.",
       "not_editable": "A completed, cancelled, or no-show appointment cannot be changed.",
@@ -693,7 +653,6 @@
       "unexpected": "Something went wrong. Try again.",
       "invalid_local_time": "This local time does not exist because of a daylight-saving change. Choose another time.",
       "loadFailed": "Appointment data could not be loaded.",
-      "overlap": "There is a scheduling conflict.",
       "storage_failed": "The data could not be saved."
     },
     "a11y": {

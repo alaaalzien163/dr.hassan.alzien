@@ -1,6 +1,4 @@
 import type { AppointmentListItem } from "@/domain/entities/appointment";
-import type { Weekday, WorkingHours } from "@/domain/entities/working-hours";
-import { timeToMinutes } from "@/domain/policies/appointment";
 import { getZonedDateTimeParts } from "@/domain/policies/clinic-time";
 
 export interface FreeSlot {
@@ -16,6 +14,8 @@ export interface BusyInterval {
 /** Slot grid resolution and the default length offered when booking a slot. */
 export const SLOT_STEP_MINUTES = 30;
 export const SLOT_DURATION_MINUTES = 30;
+
+const MINUTES_PER_DAY = 24 * 60;
 
 function minutesToTime(minutes: number): string {
   const safe = Math.max(0, Math.min(minutes, 24 * 60 - 1));
@@ -67,16 +67,14 @@ function mergeIntervals(intervals: readonly BusyInterval[]): BusyInterval[] {
 }
 
 /**
- * Builds bookable slots from the clinic periods of one weekday, excluding
- * cancelled and no-show appointments because those never occupy a slot.
+ * Builds bookable slots across the whole clinic day, excluding cancelled and
+ * no-show appointments because those never occupy a slot.
  *
- * A slot is only offered when the whole default duration fits inside a single
- * period, which mirrors the rule the database enforces.
+ * The grid is a convenience only: the form accepts any date and time, and the
+ * database exclusion constraint remains the final authority for overlaps.
  */
 export function buildFreeSlots(input: {
-  periods: readonly WorkingHours[];
   appointments: readonly AppointmentListItem[];
-  weekday: Weekday;
   timeZone: string;
   stepMinutes?: number;
   slotMinutes?: number;
@@ -84,7 +82,7 @@ export function buildFreeSlots(input: {
   const step = input.stepMinutes ?? SLOT_STEP_MINUTES;
   const duration = input.slotMinutes ?? SLOT_DURATION_MINUTES;
 
-  if (step <= 0 || duration <= 0) {
+  if (step <= 0 || duration <= 0 || duration >= MINUTES_PER_DAY) {
     return [];
   }
 
@@ -109,51 +107,27 @@ export function buildFreeSlots(input: {
   );
 
   const slots: FreeSlot[] = [];
+  let cursor = 0;
 
-  for (const period of input.periods) {
-    if (period.weekday !== input.weekday) {
-      continue;
-    }
-
-    const opens = timeToMinutes(period.opensAt);
-    const closes = timeToMinutes(period.closesAt);
-
-    if (opens === null || closes === null || closes <= opens) {
-      continue;
-    }
-
-    // Busy intervals are clamped to this period so a long appointment never
-    // hides the following period.
-    const periodBusy = mergeIntervals(
-      busy
-        .filter((interval) => interval.end > opens && interval.start < closes)
-        .map((interval) => ({
-          start: Math.max(interval.start, opens),
-          end: Math.min(interval.end, closes),
-        })),
-    );
-
-    let cursor = opens;
-
-    for (const interval of periodBusy) {
-      while (cursor + duration <= interval.start) {
-        slots.push({
-          startTime: minutesToTime(cursor),
-          endTime: minutesToTime(cursor + duration),
-        });
-        cursor += step;
-      }
-
-      cursor = Math.max(cursor, interval.end);
-    }
-
-    while (cursor + duration <= closes) {
+  for (const interval of busy) {
+    while (cursor + duration <= interval.start) {
       slots.push({
         startTime: minutesToTime(cursor),
         endTime: minutesToTime(cursor + duration),
       });
       cursor += step;
     }
+
+    cursor = Math.max(cursor, interval.end);
+  }
+
+  // The strict bound keeps the final end time at or before 23:59.
+  while (cursor + duration < MINUTES_PER_DAY) {
+    slots.push({
+      startTime: minutesToTime(cursor),
+      endTime: minutesToTime(cursor + duration),
+    });
+    cursor += step;
   }
 
   return slots;

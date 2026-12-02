@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import type { WorkingHours } from "@/domain/entities/working-hours";
 import {
   timeToMinutes,
-  weekdayOfDateOnly,
 } from "@/domain/policies/appointment";
 import { isValidDateOnly } from "@/domain/policies/patient";
-import { isValidTime } from "@/domain/policies/working-hours";
+import { isValidTime } from "@/domain/policies/time";
 import { isLocale } from "@/i18n/config";
 import { Alert } from "@/presentation/components/ui/alert";
 import { AppointmentForm } from "@/presentation/features/appointments/components/appointment-form";
@@ -51,49 +49,6 @@ function firstString(value: unknown): string | null {
   return null;
 }
 
-function addMinutes(time: string, minutes: number): string {
-  const total = timeToMinutes(time);
-
-  if (total === null) {
-    return time;
-  }
-
-  const value = Math.min(total + minutes, 24 * 60 - 1);
-
-  return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(
-    value % 60,
-  ).padStart(2, "0")}`;
-}
-
-/** First configured period of a date, used only as a neutral prefill. */
-function defaultSlot(
-  date: string,
-  workingHours: readonly WorkingHours[],
-): { startTime: string; endTime: string } {
-  const weekday = weekdayOfDateOnly(date);
-  const period =
-    weekday === null
-      ? undefined
-      : workingHours.find((item) => item.weekday === weekday);
-
-  if (!period) {
-    return { startTime: "", endTime: "" };
-  }
-
-  const opens = timeToMinutes(period.opensAt);
-  const closes = timeToMinutes(period.closesAt);
-
-  if (opens === null || closes === null) {
-    return { startTime: "", endTime: "" };
-  }
-
-  const startTime = period.opensAt;
-  const endTime =
-    closes - opens >= 30 ? addMinutes(startTime, 30) : period.closesAt;
-
-  return { startTime, endTime };
-}
-
 export default async function NewAppointmentPage({
   params,
   searchParams,
@@ -126,7 +81,6 @@ export default async function NewAppointmentPage({
     requestedDate && isValidDateOnly(requestedDate)
       ? requestedDate
       : data.today;
-  const fallback = defaultSlot(date, data.workingHours);
   const rawStart = firstString(raw.start);
   const rawEnd = firstString(raw.end);
   const requestedSlotIsValid =
@@ -152,16 +106,13 @@ export default async function NewAppointmentPage({
           initial={{
             patient: null,
             date,
-            startTime:
-              requestedSlotIsValid && rawStart ? rawStart : fallback.startTime,
-            endTime:
-              requestedSlotIsValid && rawEnd ? rawEnd : fallback.endTime,
+            startTime: requestedSlotIsValid && rawStart ? rawStart : "",
+            endTime: requestedSlotIsValid && rawEnd ? rawEnd : "",
             reason: "",
             notes: "",
           }}
           locale={locale}
           mode="create"
-          workingHours={data.workingHours}
         />
       </div>
     </div>

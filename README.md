@@ -45,7 +45,7 @@ npm run dev
 | `/{locale}/forgot-password` | طلب رابط استعادة كلمة المرور |
 | `/{locale}/reset-password` | تعيين كلمة مرور جديدة بعد فتح الرابط |
 | `/{locale}/dashboard` | لوحة التحكم (محمية) |
-| `/{locale}/{appointments,patients,services,invoices,reports,settings}` | صفحات هيكلية «قريباً» (محمية) |
+| `/{locale}/{appointments,patients,services,invoices,payments,settings}` | وحدات التطبيق (محمية) |
 | `/auth/callback` | استقبال روابط Supabase وإتمام الجلسة |
 
 ## البنية

@@ -5,7 +5,6 @@ import {
 } from "@/domain/policies/appointment";
 import type { AppointmentRepository } from "@/domain/repositories/appointment-repository";
 import type { PatientRepository } from "@/domain/repositories/patient-repository";
-import type { WorkingHoursRepository } from "@/domain/repositories/working-hours-repository";
 
 import { err, ok, type Result } from "../../result";
 import type { AppointmentError } from "../../appointment-error";
@@ -21,7 +20,6 @@ export class UpdateAppointmentUseCase {
   constructor(
     private readonly appointments: AppointmentRepository,
     private readonly patients: PatientRepository,
-    private readonly workingHours: WorkingHoursRepository,
   ) {}
 
   async execute(
@@ -47,7 +45,6 @@ export class UpdateAppointmentUseCase {
       startTime: parsed.data.startTime,
       endTime: parsed.data.endTime,
       timeZone: options.timeZone,
-      workingHours: this.workingHours,
     });
 
     if (!slot.ok) {

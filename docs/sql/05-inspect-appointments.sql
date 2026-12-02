@@ -56,7 +56,7 @@ with
       on d.adrelid = c.oid
      and d.adnum = a.attnum
     where n.nspname = 'public'
-      and c.relname in ('appointments', 'clinic_working_hours', 'clinic_settings')
+      and c.relname in ('appointments', 'clinic_settings')
     order by c.relname, a.attnum
   ),
 
@@ -70,7 +70,7 @@ with
     join pg_class rel on rel.oid = con.conrelid
     join pg_namespace n on n.oid = rel.relnamespace
     where n.nspname = 'public'
-      and rel.relname in ('appointments', 'clinic_working_hours')
+      and rel.relname = 'appointments'
     order by rel.relname, con.conname
   ),
 
@@ -81,7 +81,7 @@ with
       indexdef as definition
     from pg_indexes
     where schemaname = 'public'
-      and tablename in ('appointments', 'clinic_working_hours', 'patients')
+      and tablename in ('appointments', 'patients')
     order by tablename, indexname
   ),
 
@@ -96,7 +96,7 @@ with
     join pg_namespace n on n.oid = rel.relnamespace
     where not tg.tgisinternal
       and n.nspname = 'public'
-      and rel.relname in ('appointments', 'clinic_working_hours')
+      and rel.relname = 'appointments'
     order by rel.relname, tg.tgname
   ),
 
@@ -112,7 +112,7 @@ with
       with_check as with_check_expression
     from pg_policies
     where schemaname = 'public'
-      and tablename in ('appointments', 'clinic_working_hours')
+      and tablename = 'appointments'
     order by tablename, policyname
   )
 

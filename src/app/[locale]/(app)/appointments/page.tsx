@@ -163,7 +163,6 @@ export default async function AppointmentsPage({
               items={data.items}
               locale={locale}
               timeZone={data.timeZone}
-              workingHours={data.workingHours}
             />
           ) : (
             <AppointmentsWeekView
@@ -171,7 +170,6 @@ export default async function AppointmentsPage({
               locale={locale}
               timeZone={data.timeZone}
               weekStart={data.weekStart}
-              workingHours={data.workingHours}
             />
           )}
         </>

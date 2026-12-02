@@ -92,7 +92,7 @@ export default async function EditAppointmentPage({
     );
   }
 
-  const { appointment, timeZone, workingHours } = result.value;
+  const { appointment, timeZone } = result.value;
   const local = toLocalParts(appointment.startAt, appointment.endAt, timeZone);
 
   return (
@@ -138,7 +138,6 @@ export default async function EditAppointmentPage({
             }}
             locale={locale}
             mode="edit"
-            workingHours={workingHours}
           />
         </div>
       )}

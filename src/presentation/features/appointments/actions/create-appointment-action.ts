@@ -44,7 +44,6 @@ export async function createAppointmentAction(
     const result = await new CreateAppointmentUseCase(
       services.appointments,
       services.patients,
-      services.workingHours,
     ).execute(readAppointmentFormValues(formData), { timeZone });
 
     if (!result.ok) {

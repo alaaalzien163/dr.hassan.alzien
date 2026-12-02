@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "C:/Users/ASUS/AppData/Local/Temp/opencode/working-hours-removal-build",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "incremental": false,
+    "plugins": []
+  },
+  "include": [
+    "src/domain/**/*.ts",
+    "src/application/result.ts",
+    "src/application/appointment-error.ts",
+    "src/application/validation/appointment.ts",
+    "src/application/use-cases/appointments/resolve-appointment-slot.ts",
+    "src/presentation/features/appointments/lib/calendar.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  BarChart3,
   CalendarDays,
   LayoutDashboard,
   Menu,
@@ -34,7 +33,6 @@ type NavigationKey =
   | "services"
   | "invoices"
   | "payments"
-  | "reports"
   | "settings";
 
 interface NavigationItem {
@@ -64,7 +62,6 @@ const moduleNavigation: NavigationItem[] = [
   { key: "services", path: "/services", icon: Stethoscope },
   { key: "invoices", path: "/invoices", icon: Receipt },
   { key: "payments", path: "/payments", icon: Wallet },
-  { key: "reports", path: "/reports", icon: BarChart3, soon: true },
   { key: "settings", path: "/settings", icon: Settings },
 ];
 

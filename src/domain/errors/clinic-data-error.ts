@@ -5,7 +5,6 @@
 export type ClinicDataErrorCode =
   | "not_found"
   | "conflict"
-  | "overlap"
   | "permission"
   | "network"
   | "storage_failed"

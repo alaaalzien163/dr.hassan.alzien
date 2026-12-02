@@ -4,9 +4,8 @@ import {
   BLOCKING_APPOINTMENT_STATUSES,
   FINAL_APPOINTMENT_STATUSES,
 } from "../entities/appointment";
-import type { Weekday, WorkingHours } from "../entities/working-hours";
 import { isValidDateOnly } from "./patient";
-import { isValidTime } from "./working-hours";
+import { isValidTime } from "./time";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -79,57 +78,14 @@ export function timeToMinutes(value: string): number | null {
   return hour * 60 + minute;
 }
 
-export function weekdayOfDateOnly(dateOnly: string): Weekday | null {
+export function weekdayOfDateOnly(dateOnly: string): number | null {
   if (!isValidDateOnly(dateOnly)) {
     return null;
   }
 
   const [year, month, day] = dateOnly.split("-").map(Number);
 
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDay() as Weekday;
-}
-
-/**
- * The database only stores one-day working periods, so an appointment must fit
- * entirely inside a single period of its own weekday. Days without periods are
- * closed. A period ending exactly at closing time is allowed.
- */
-export function findContainingWorkingPeriod(
-  periods: readonly WorkingHours[],
-  weekday: Weekday,
-  startTime: string,
-  endTime: string,
-): WorkingHours | undefined {
-  const start = timeToMinutes(startTime);
-  const end = timeToMinutes(endTime);
-
-  if (start === null || end === null || end <= start) {
-    return undefined;
-  }
-
-  return periods.find((period) => {
-    if (period.weekday !== weekday) {
-      return false;
-    }
-
-    const opens = timeToMinutes(period.opensAt);
-    const closes = timeToMinutes(period.closesAt);
-
-    if (opens === null || closes === null) {
-      return false;
-    }
-
-    return opens <= start && end <= closes;
-  });
-}
-
-export function isWithinWorkingHours(
-  periods: readonly WorkingHours[],
-  weekday: Weekday,
-  startTime: string,
-  endTime: string,
-): boolean {
-  return Boolean(findContainingWorkingPeriod(periods, weekday, startTime, endTime));
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
 /** Duration in whole minutes, or null when the range is invalid. */

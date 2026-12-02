@@ -85,30 +85,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      clinic_working_hours: {
-        Row: {
-          id: string;
-          weekday: number;
-          opens_at: string;
-          closes_at: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          weekday: number;
-          opens_at: string;
-          closes_at: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          weekday?: number;
-          opens_at?: string;
-          closes_at?: string;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
       patients: {
         Row: {
           id: string;

@@ -69,7 +69,6 @@ src/
     [locale]/(app)/invoices/...         # قائمة + مسودة + إصدار + تفاصيل + تعديل (المرحلة 7)
     [locale]/(app)/payments/page.tsx    # سجل الدفعات النقدية والعكس (المرحلة 7)
     [locale]/(print)/invoices/[id]/print/page.tsx  # طباعة A4 بلا هيكل التطبيق
-    [locale]/(app)/reports/page.tsx     # صفحة هيكلية «قريباً» محمية
     [locale]/not-found.tsx | error.tsx | loading.tsx
     globals.css                         # Tailwind 4 + الثيم + @font-face
 
@@ -77,7 +76,6 @@ src/
     entities/authenticated-user.ts
     entities/dentist-profile.ts         # المستخدم + isActive / isAuthorized
     entities/clinic-settings.ts         # كيان الإعدادات + الحقول القابلة للكتابة
-    entities/working-hours.ts           # فترة عمل (weekday 0..6)
     entities/dashboard-summary.ts       # ملخص RPC (أرقام مقروءة فقط)
     entities/dashboard-appointment.ts   # موعد لوحة التحكم + حالة المريض الاختيارية
     entities/dashboard-invoice.ts       # فاتورة من invoice_balances
@@ -90,11 +88,10 @@ src/
     policies/clinic-settings.ts         # رمز الدولة/العملة/المنطقة الزمنية
     policies/clinic-time.ts             # حدود اليوم بتوقيت العيادة + DST
     policies/dashboard.ts               # حالات المواعيد والفواتير والعملات
-    policies/appointment.ts             # الحالات + المدة + احتواء فترة العمل + UUID
+    policies/appointment.ts             # الحالات + المدة + UUID + أدوات الوقت
     policies/service.ts                 # تطبيع النص/البحث + تحويل السعر
     policies/money.ts                   # وحدات صغرى صحيحة + تحليل/تنسيق الأطراف
     policies/invoice.ts                 # الحالات + الصلاحيات + التواريخ + الأسباب
-    policies/working-hours.ts           # ترتيب الأوقات وكشف التعارض
     errors/auth-error.ts
     errors/clinic-data-error.ts
     errors/dashboard-data-error.ts
@@ -104,7 +101,6 @@ src/
     repositories/auth-repository.ts
     repositories/dentist-profile-repository.ts
     repositories/clinic-settings-repository.ts
-    repositories/working-hours-repository.ts
     repositories/clinic-asset-repository.ts
     repositories/dashboard-repository.ts
     repositories/appointment-repository.ts # قراءة مباشرة + كتابة عبر RPC فقط
@@ -119,7 +115,7 @@ src/
     appointment-error.ts                # تحويل أخطاء المواعيد + أخطاء الحقول
     validation/auth.ts                  # تسجيل الدخول
     validation/password.ts              # الاستعادة + سياسة كلمة المرور
-    validation/clinic-settings.ts       # مخططات الإعدادات وساعات العمل
+    validation/clinic-settings.ts       # مخططات الإعدادات العامة والمنطقة والفواتير
     validation/clinic-logo.ts           # حد الحجم والنوع والتحقق من البايتات
     validation/appointment.ts           # نموذج الموعد + تغيير الحالة + معاملات القائمة
     validation/service.ts               # نموذج الخدمة + معاملات القائمة
@@ -135,9 +131,6 @@ src/
     use-cases/settings/update-clinic-settings.use-case.ts
     use-cases/settings/update-default-language.use-case.ts
     use-cases/settings/upload-clinic-logo.use-case.ts
-    use-cases/settings/get-working-hours.use-case.ts
-    use-cases/settings/save-working-hours.use-case.ts
-    use-cases/settings/delete-working-hour.use-case.ts
     use-cases/appointments/create-appointment.use-case.ts
     use-cases/appointments/update-appointment.use-case.ts
     use-cases/appointments/change-appointment-status.use-case.ts
@@ -168,7 +161,6 @@ src/
     auth/supabase-dentist-profile-repository.ts
     auth/supabase-user-mapper.ts
     clinic/supabase-clinic-settings-repository.ts
-    clinic/supabase-working-hours-repository.ts
     clinic/supabase-clinic-asset-repository.ts
     clinic/supabase-clinic-mappers.ts
     clinic/supabase-clinic-error.ts
@@ -212,11 +204,10 @@ src/
     features/invoices/actions/...       # كل كتابة فاتورة/دفع + بحث المرضى
     features/invoices/components/...    # قوائم + محرر مسودة + حوارات + طباعة
     features/invoices/lib/...           # تنسيق + روابط + شارات حالة
-    features/settings/actions/...       # Server Actions للإعدادات والساعات والشعار
-    features/settings/components/...    # نماذج الإعدادات + محرر ساعات العمل
+    features/settings/actions/...       # Server Actions للإعدادات والشعار
+    features/settings/components/...    # نماذج الإعدادات
     components/{ui,brand,layout}/...    # نظام التصميم + AppShell + ProfileMenu
     components/layout/profile-menu.tsx  # قائمة المستخدم (الملف، اللغة، الخروج)
-    components/layout/module-placeholder.tsx  # رسالة «الوحدة جاهزة للربط»
 
   lib/cn.ts
   types/database.ts                     # لقطة متحققة: جدولا الإعدادات + جداول/عرض/دالة لوحة التحكم
@@ -354,7 +345,7 @@ Request
 - `robots: noindex, nofollow` على كل الصفحات.
 - التحقق من المدخلات في الـ Server Action، وليس في المتصفح فقط.
 - `src/types/database.ts` يعلن الجداول والعرض والدوال المتحقق منها فقط
-  (`clinic_settings`, `clinic_working_hours`, `patients`, `appointments`,
+  (`clinic_settings`, `patients`, `appointments`,
   `services`, `invoices`, `invoice_items`, `payments`, `invoice_balances`,
   `get_dashboard_summary`، وRPCs المواعيد الثلاثة، وRPCs الفواتير التسعة،
   و`record_cash_payment` و`reverse_payment`)، فأي استعلام مخمّن لجدول آخر يفشل
@@ -364,7 +355,7 @@ Request
 
 ### النطاق المنفَّذ
 
-صفحة واحدة محمية: `/{locale}/settings`، تعرض سبعة أقسام داخل نفس هيكل التطبيق:
+صفحة واحدة محمية: `/{locale}/settings`، تعرض ستة أقسام داخل نفس هيكل التطبيق:
 
 | القسم | المحتوى | الكتابة |
 | --- | --- | --- |
@@ -374,7 +365,6 @@ Request
 | الدولة والعملة والمنطقة الزمنية | رمز دولة (حرفان)، عملة (ثلاثة)، IANA timezone | `UPDATE` |
 | الضريبة | للقراءة فقط: الحالة والنسبة | لا كتابة |
 | ترقيم الفواتير | بادئة نصية فقط، بلا أي منطق ترقيم | `UPDATE invoice_prefix` |
-| ساعات العمل | فترات متعددة لكل يوم + إضافة/تعديل/حذف | `clinic_working_hours` كامل |
 
 ### تدفق القراءة
 
@@ -384,7 +374,6 @@ settings/page.tsx (Server Component)
   └─ loadClinicSettingsPageData()               # presentation/server، memoized بـ cache()
        ├─ createClinicSettingsServices()        # عميل SSR مصادَق واحد
        ├─ GetClinicSettingsUseCase              # SELECT id=true، وإن لم يوجد INSERT { id: true }
-       ├─ GetWorkingHoursUseCase                # SELECT ثم ترتيب حسب اليوم والفتح
        └─ createSignedUrl(logo_path, 3600)      # رابط مؤقت، لا getPublicUrl
 ```
 
@@ -394,8 +383,7 @@ settings/page.tsx (Server Component)
 
 - كل قسم له Server Action مستقل: `updateGeneralSettingsAction`،
   `updateRegionalSettingsAction`، `updateInvoiceSettingsAction`،
-  `updateDefaultLanguageAction`، `uploadClinicLogoAction`،
-  `saveWorkingHourAction`، `deleteWorkingHourAction`.
+  `updateDefaultLanguageAction`، `uploadClinicLogoAction`.
 - كل Action يتحقق من الجلسة مجدداً عبر `requireDentist`، ثم ينادي حالة استخدام،
   ثم `revalidatePath`. المكوّنات لا تستدعي Supabase إطلاقاً.
 - التحقق المزدوج: مخطط `zod` في Application + قيود القاعدة. أخطاء zod تُعاد
@@ -416,20 +404,9 @@ settings/page.tsx (Server Component)
 الحِزمة خاصة، والمعاينة عبر رابط موقّع صالح ساعة واحدة. `next.config.ts` يرفع
 `serverActions.bodySizeLimit` إلى `6mb` لاستيعاب حد 5MB مع حمولة multipart.
 
-### ساعات العمل
-
-- الجدول `clinic_working_hours` فقط: `id`, `weekday` (0=الأحد…6=السبت),
-  `opens_at`, `closes_at`, `created_at`. لا `is_closed` ولا `updated_at`، وفترات
-  نفس اليوم فقط بلا فترات ليلية.
-- التحقق في التطبيق: وقت `HH:mm` صالح، و`closes_at > opens_at`، وكشف تعارض
-  مبدئي داخل نفس اليوم لرسالة أوضح. **المشغّل في القاعدة يبقى المرجع النهائي**،
-  وأي رفض منه يُترجم إلى `overlap` ورسالة محلية.
-- الأوقات تُحوَّل إلى `HH:mm:00` عند الكتابة وتُقص إلى `HH:mm` عند القراءة.
-- تحذير ظاهر عندما تكون المنطقة الزمنية غير محددة.
-
 ### أخطاء المجال
 
-`ClinicDataError` بأكواد محدودة: `not_found`, `conflict`, `overlap`, `permission`,
+`ClinicDataError` بأكواد محدودة: `not_found`, `conflict`, `permission`,
 `network`, `storage_failed`, `unexpected`. تُترجم في الواجهة، ولا يُعاد أي نص
 خطأ من Supabase إلى المتصفح. السجلات تكتفي باسم العملية ورمز الخطأ.
 
@@ -572,7 +549,6 @@ appointments/page.tsx (Server Component، instant = false)
   └─ parseAppointmentListParams(searchParams)   # view/date/status/q/page/from/to
   └─ loadAppointmentsPageData(query)            # presentation/server، cache() لكل طلب
        ├─ GetClinicSettingsSnapshotUseCase      # time_zone فقط، بلا إنشاء صف
-       ├─ GetWorkingHoursUseCase                # فترات الأسبوع كاملة
        ├─ اليوم الحالي بتوقيت العيادة (todayDateOnlyInTimeZone)
        ├─ list: ListAppointmentsUseCase          # .range + count: exact
        └─ day/week: GetAppointmentsForRangeUseCase # حدّ أعلى 500
@@ -580,7 +556,7 @@ appointments/page.tsx (Server Component، instant = false)
 appointments/[id]/page.tsx
   └─ loadAppointmentDetailsPageData(id)         # GetAppointmentUseCase + time_zone
 appointments/[id]/edit/page.tsx
-  └─ loadAppointmentEditPageData(id)            # الموعد + الساعات + time_zone
+  └─ loadAppointmentEditPageData(id)            # الموعد + time_zone
 ```
 
 ### تدفق الكتابة
@@ -597,7 +573,9 @@ appointments/[id]/edit/page.tsx
 
 1. **الكتابة عبر RPC فقط.** `create_appointment`، `update_appointment`،
    `set_appointment_status` هي الطرق الوحيدة للكتابة، بتواقيعها المتحققة.
-   لا `service_role`، ولا SQL جديد، ولا تعديل مخطط أو RLS أو سياسات.
+   لا `service_role`، ولا تعديل على RPCs من التطبيق. أُزيلت ساعات العمل بترحيل
+   قاعدة منفصل، وقد **طُبِّق على قاعدة المشروع وتم التحقق منه** في 2026-12-01،
+   بلا إعادة كتابة الـ RPCs.
 2. **وقت العيادة هو مرجع التحويل.** تُخزَّن المواعيد كلحظات UTC، ويُطبَّق
    `time_zone` عند إدخال/عرض الوقت المحلي فقط. غياب المنطقة أو عدم صلاحيتها
    حالة خطأ صريحة (`time_zone_missing`)، ولا تُستخدم UTC كبديل.
@@ -605,8 +583,8 @@ appointments/[id]/edit/page.tsx
    موجود (فجوة التقديم)، فتظهر `invalid_local_time` بدل تحويل صامت. الوقت
    المتكرر في الإرجاع يُحل إلى أول occurrence.
 4. **تحقق مزدوج قبل الـ RPC.** مخطط `zod` للحقول، ثم `resolveAppointmentSlot`
-   الذي يحوّل التاريخ/الوقت إلى لحظات ويتحقق من أن الموعد بكامله يقع داخل فترة
-   عمل واحدة ليومه. اليوم بلا فترات مغلق. فحص التعارض استشاري مبكر، وقيد
+   الذي يحوّل التاريخ/الوقت إلى لحظات ويتحقق من وجود الوقت المحلي ومدة موجبة.
+   لا قيد على اليوم أو الساعة. فحص التعارض استشاري مبكر، وقيد
    `appointments_no_overlap` في القاعدة يبقى المرجع النهائي.
 5. **الحالات وفق الـ RPC حصراً.** المسموح من `scheduled`/`confirmed` هو
    `confirmed` أو `completed` أو `cancelled` أو `no_show`؛ الحالة نفسها عملية
@@ -614,17 +592,29 @@ appointments/[id]/edit/page.tsx
    scheduled» لأن الـ RPC لا يدعمها.
 6. **الإلغاء ليس حذفاً.** يتم عبر `set_appointment_status` بسبب اختياري، ويُخزَّن
    في `cancellation_reason` عند الإلغاء فقط، مع تأكيد صريح في الواجهة.
-7. **تقويم بلا إنشاء تلقائي.** عرض اليوم يعرض المواعيد والفترات المتاحة بخطوة
-   30 دقيقة، وعرض الأسبوع ملخص سبعة أيام مع شارة «مغلق». الضغط على فترة متاحة
-   ينقل إلى `/new` بقيم مسبقة فقط؛ لا يُنشأ موعد بالنقر.
+7. **تقويم بلا إنشاء تلقائي.** عرض اليوم يعرض المواعيد واقتراحات أوقات حرة بخطوة
+   30 دقيقة على مدار اليوم (ليست قيداً)، وعرض الأسبوع ملخص سبعة أيام بلا شارة
+   «مغلق». الضغط على وقت مقترح ينقل إلى `/new` بقيم مسبقة فقط؛ لا يُنشأ موعد
+   بالنقر.
 8. **قائمة من الخادم.** 10 صفوف لكل صفحة، وفلترة بنطاق تاريخ (حدود اليوم بتوقيت
    العيادة)، وحالة، وبحث مريض. البحث يُحل إلى معرّفات مرضى باستعلام منفصل ثم
    `.in("patient_id", ids)`؛ لا ربط PostgREST مضمّن مخمّن ولا جلب كامل.
 9. **بلا PII في الروابط أو السجلات.** معرّف الموعد في المسار هدف العملية فقط،
    والهوية تأتي من الجلسة وRLS. سجلات الأخطاء تكتفي برمز العملية ورمز الخطأ.
-10. **حدّ معروف:** جسم `private.assert_appointment_within_hours` وSQLSTATE
-    الخاص به لم يُفحصا. لذلك يمنح التحقق في التطبيق الرسالة الودّية، وأي
-    `P0001` من الـ RPC يُترجم إلى `rules_rejected` عام بدل تخمين السبب.
+10. **إزالة ساعات العمل.** لا يقرأ التطبيق `clinic_working_hours` ولا يرسل
+    فترات إلى الواجهة. الترحيل
+    `supabase/migrations/20261201000000_remove_clinic_working_hours.sql` **طُبِّق
+    على قاعدة المشروع في 2026-12-01 وتم التحقق منه** (بعد تحقق مسبق على عنقود
+    PostgreSQL مؤقت). أعاد كتابة `private.assert_appointment_within_hours` بنفس
+    التوقيع والخصائص، محتفظاً بالترتيب (`22007`) والمنطقة الزمنية ونفس اليوم
+    المحلي (`22023`) وحاذفاً بند الساعات فقط، ثم حذف الجدول. يرفض المتابعة إذا
+    اختلف التوقيع أو بقي أي روتين يذكر الجدول. `P0001` يبقى `rules_rejected`
+    كاحتياطي عام، و`22007` يُترجم إلى `invalid_time_range`.
+11. **لا وحدة تقارير.** «التقارير والتحليلات المالية» خارج نطاق المنتج نهائياً:
+    لا مسار ولا رابط تنقّل ولا مكوّنات ولا طبقات تطبيق ولا كائنات قاعدة بيانات،
+    ولا خطة لإضافتها. لوحة التحكم هي النظرة العامة الوحيدة، و`get_dashboard_summary()`
+    و`invoice_balances` يخدمان الوحدات القائمة فقط. أُزيلت الصفحة الهيكلية القديمة
+    ومكوّن `ModulePlaceholder` ومفاتيح ترجمتها.
 
 ## 12. وحدة الخدمات (المرحلة 6)
 
@@ -762,8 +752,9 @@ payments/page.tsx
 - لا يوجد i18n routing مخصص عبر middleware: اللغة تُحل في `proxy.ts` لتجنّب
   تعقيد تركيب كوكيز Supabase مع middleware آخر.
 - الخدمات (كتالوج/مدة/سعر) نُفِّذت في المرحلة 6 بلا تصنيفات وبلا صور؛
-  والفواتير والمدفوعات النقدية نُفِّذت في المرحلة 7. التقارير وسجل النشاط لم
-  يُنفَّذا بعد. المنفَّذ: إعدادات العيادة (المرحلة 2)، ولوحة تحكم قراءة فقط
+  والفواتير والمدفوعات النقدية نُفِّذت في المرحلة 7. «التقارير والتحليلات المالية»
+  خارج نطاق المنتج نهائياً ولم تُنفَّذ ولن تُضاف؛ سجل النشاط ما زال مؤجلاً.
+  المنفَّذ: إعدادات العيادة (المرحلة 2)، ولوحة تحكم قراءة فقط
   (المرحلة 3)، ووحدة المرضى (المرحلة 4)، والمواعيد (المرحلة 5)، والخدمات
   (المرحلة 6)، والفواتير والمدفوعات (المرحلة 7).
 - كتابات المواعيد والفواتير والمدفوعات لم تُختبر بعد بحساب طبيب حقيقي ضد

@@ -12,12 +12,14 @@ interface SupabaseLikeError {
  * - `42501` inactive dentist / missing EXECUTE
  * - `P0002` appointment or patient not found (RAISE ... ERRCODE = 'P0002')
  * - `55000` status is final, so the record cannot be edited
- * - `22023` unsupported status transition
+ * - `22023` unsupported status transition, or the kept non-hours assertion
+ *   check (invalid clinic time zone / appointment crossing local midnight)
+ * - `22007` assertion ordering check (end_at <= start_at)
  * - `23P01` exclusion violation from `appointments_no_overlap`
  * - `23514` CHECK `appointments_valid_time` (end_at > start_at)
  * - `23503` foreign key to patients
- * - `P0001` assertion raised without an explicit code; only
- *   `private.assert_appointment_within_hours` can raise that from these RPCs.
+ * - `P0001` assertion raised without an explicit code; kept as a generic
+ *   fallback so an unexpected database rejection is still translated.
  *
  * Only the error code is logged; patient rows and credentials never are.
  */
@@ -40,6 +42,8 @@ export function toAppointmentDataError(
       return new AppointmentDataError("not_editable");
     case "22023":
       return new AppointmentDataError("invalid_status_transition");
+    case "22007":
+      return new AppointmentDataError("invalid_time_range");
     case "23P01":
       return new AppointmentDataError("conflict");
     case "23514":

@@ -27,19 +27,11 @@ export function toClinicDataError(
     return new ClinicDataError("not_found");
   }
 
-  if (error.code === "23P01") {
-    return new ClinicDataError("overlap");
-  }
-
   if (error.code === "23505") {
     return new ClinicDataError("conflict");
   }
 
   const message = error.message ?? "";
-
-  if (/overlap|overlapping|conflict|exclusion|تعارض|يتعارض/i.test(message)) {
-    return new ClinicDataError("overlap");
-  }
 
   if (/fetch failed|network|econn/i.test(message)) {
     return new ClinicDataError("network");

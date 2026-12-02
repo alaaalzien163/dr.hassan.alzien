@@ -2,14 +2,9 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, useActionState } from "react";
+import { useEffect, useState, useActionState } from "react";
 
 import type { SelectablePatient } from "@/domain/entities/appointment";
-import type { WorkingHours } from "@/domain/entities/working-hours";
-import {
-  findContainingWorkingPeriod,
-  weekdayOfDateOnly,
-} from "@/domain/policies/appointment";
 import type { Locale } from "@/i18n/config";
 import { Alert } from "@/presentation/components/ui/alert";
 import { Button } from "@/presentation/components/ui/button";
@@ -21,10 +16,7 @@ import { createAppointmentAction } from "../actions/create-appointment-action";
 import { initialAppointmentActionState } from "../actions/appointment-action-types";
 import { searchAppointmentPatientsAction } from "../actions/search-appointment-patients-action";
 import { updateAppointmentAction } from "../actions/update-appointment-action";
-import {
-  formatClockTime,
-  minutesBetweenTimes,
-} from "../lib/format";
+import { minutesBetweenTimes } from "../lib/format";
 
 export interface AppointmentFormPatient {
   readonly id: string;
@@ -49,12 +41,10 @@ export function AppointmentForm({
   locale,
   mode,
   initial,
-  workingHours,
 }: {
   locale: Locale;
   mode: "create" | "edit";
   initial: AppointmentFormInitial;
-  workingHours: readonly WorkingHours[];
 }) {
   const t = useTranslations("Appointments");
   const action =
@@ -115,20 +105,7 @@ export function AppointmentForm({
     };
   }, [locale, query]);
 
-  const weekday = useMemo(() => weekdayOfDateOnly(date), [date]);
-  const periods = useMemo(
-    () =>
-      weekday === null
-        ? []
-        : workingHours.filter((period) => period.weekday === weekday),
-    [weekday, workingHours],
-  );
   const duration = minutesBetweenTimes(startTime, endTime);
-  const timesAreComplete = Boolean(startTime && endTime);
-  const fitsWorkingHours =
-    weekday !== null &&
-    findContainingWorkingPeriod(periods, weekday, startTime, endTime) !==
-      undefined;
 
   function fieldError(field: keyof NonNullable<typeof fieldErrors>): string | undefined {
     const code = fieldErrors?.[field];
@@ -315,27 +292,6 @@ export function AppointmentForm({
           />
         </Field>
       </div>
-
-      {date && timesAreComplete ? (
-        periods.length === 0 ? (
-          <Alert title={t("form.closedDay")} variant="warning">
-            {t("calendar.closedDescription")}
-          </Alert>
-        ) : !fitsWorkingHours ? (
-          <Alert title={t("form.outsideHours")} variant="warning">
-            {t("form.openPeriod", {
-              periods: periods
-                .map(
-                  (period) =>
-                    `${formatClockTime(period.opensAt, locale) ?? period.opensAt} – ${
-                      formatClockTime(period.closesAt, locale) ?? period.closesAt
-                    }`,
-                )
-                .join(" · "),
-            })}
-          </Alert>
-        ) : null
-      ) : null}
 
       <Field
         error={fieldError("reason")}

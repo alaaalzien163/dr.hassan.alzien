@@ -3,8 +3,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import type { AppointmentListItem } from "@/domain/entities/appointment";
-import type { WorkingHours } from "@/domain/entities/working-hours";
-import { weekdayOfDateOnly } from "@/domain/policies/appointment";
 import type { Locale } from "@/i18n/config";
 import { Badge } from "@/presentation/components/ui/badge";
 import { buttonClasses } from "@/presentation/components/ui/button";
@@ -22,29 +20,17 @@ export async function AppointmentsDayView({
   date,
   timeZone,
   items,
-  workingHours,
 }: {
   locale: Locale;
   date: string;
   timeZone: string;
   items: readonly AppointmentListItem[];
-  workingHours: readonly WorkingHours[];
 }) {
   const t = await getTranslations({ locale, namespace: "Appointments" });
-  const weekday = weekdayOfDateOnly(date);
-  const periods =
-    weekday === null
-      ? []
-      : workingHours.filter((period) => period.weekday === weekday);
-  const slots =
-    weekday === null
-      ? []
-      : buildFreeSlots({
-          periods,
-          appointments: items,
-          weekday,
-          timeZone,
-        });
+  const slots = buildFreeSlots({
+    appointments: items,
+    timeZone,
+  });
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -110,56 +96,35 @@ export async function AppointmentsDayView({
           {t("calendar.availableTimes")}
         </h3>
 
-        {periods.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            <p className="font-semibold">{t("calendar.closed")}</p>
-            <p className="mt-0.5">{t("calendar.closedDescription")}</p>
-          </div>
+        {slots.length === 0 ? (
+          <p className="mt-4 text-sm text-slate-500">
+            {t("calendar.noAvailableTimes")}
+          </p>
         ) : (
-          <>
-            <p className="mt-2 text-xs font-medium text-slate-500">
-              {t("calendar.openHours")}:{" "}
-              {periods
-                .map(
-                  (period) =>
-                    `${formatClockTime(period.opensAt, locale) ?? period.opensAt} – ${
-                      formatClockTime(period.closesAt, locale) ?? period.closesAt
-                    }`,
-                )
-                .join(" · ")}
-            </p>
-
-            {slots.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-500">
-                {t("calendar.noAvailableTimes")}
-              </p>
-            ) : (
-              <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {slots.map((slot) => (
-                  <Link
-                    aria-label={t("calendar.addAt", {
-                      time:
-                        formatClockTime(slot.startTime, locale) ?? slot.startTime,
-                    })}
-                    className={buttonClasses({
-                      variant: "secondary",
-                      size: "sm",
-                      className: "justify-center font-semibold",
-                    })}
-                    href={buildNewAppointmentHref(locale, {
-                      date,
-                      start: slot.startTime,
-                      end: slot.endTime,
-                    })}
-                    key={`${slot.startTime}-${slot.endTime}`}
-                  >
-                    <CalendarPlus aria-hidden="true" className="size-4" />
-                    {formatClockTime(slot.startTime, locale) ?? slot.startTime}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </>
+          <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {slots.map((slot) => (
+              <Link
+                aria-label={t("calendar.addAt", {
+                  time:
+                    formatClockTime(slot.startTime, locale) ?? slot.startTime,
+                })}
+                className={buttonClasses({
+                  variant: "secondary",
+                  size: "sm",
+                  className: "justify-center font-semibold",
+                })}
+                href={buildNewAppointmentHref(locale, {
+                  date,
+                  start: slot.startTime,
+                  end: slot.endTime,
+                })}
+                key={`${slot.startTime}-${slot.endTime}`}
+              >
+                <CalendarPlus aria-hidden="true" className="size-4" />
+                {formatClockTime(slot.startTime, locale) ?? slot.startTime}
+              </Link>
+            ))}
+          </div>
         )}
       </section>
     </div>

@@ -4,15 +4,13 @@
  *
  * `not_available` covers the ambiguous `P0002` raised by `update_appointment`,
  * which uses the same code for a missing appointment and a missing or archived
- * patient. `rules_rejected` covers the working-hours assertion inside
- * `private.assert_appointment_within_hours`, whose exact SQLSTATE has not been
- * inspected; it is only used after the application-level check passed.
+ * patient. `rules_rejected` is the generic fallback for a `P0001` assertion
+ * raised without a more specific code.
  */
 export type AppointmentDataErrorCode =
   | "not_found"
   | "not_available"
   | "patient_not_found"
-  | "outside_working_hours"
   | "conflict"
   | "invalid_time_range"
   | "not_editable"

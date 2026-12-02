@@ -11,7 +11,6 @@ import { LogoSettingsForm } from "@/presentation/features/settings/components/lo
 import { RegionalSettingsForm } from "@/presentation/features/settings/components/regional-settings-form";
 import { SettingsSection } from "@/presentation/features/settings/components/settings-section";
 import { TaxSettingsCard } from "@/presentation/features/settings/components/tax-settings-card";
-import { WorkingHoursEditor } from "@/presentation/features/settings/components/working-hours-editor";
 import { requireDentist } from "@/presentation/server/auth";
 import { loadClinicSettingsPageData } from "@/presentation/server/clinic-settings";
 
@@ -64,7 +63,7 @@ export default async function SettingsPage({ params }: SettingsPageProps) {
     );
   }
 
-  const { settings, workingHours, logoUrl } = result.value;
+  const { settings, logoUrl } = result.value;
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
@@ -132,18 +131,6 @@ export default async function SettingsPage({ params }: SettingsPageProps) {
         title={t("invoice.title")}
       >
         <InvoiceSettingsForm locale={locale} settings={settings} />
-      </SettingsSection>
-
-      <SettingsSection
-        description={t("hours.description")}
-        id="working-hours"
-        title={t("hours.title")}
-      >
-        <WorkingHoursEditor
-          hasTimeZone={Boolean(settings.timeZone)}
-          locale={locale}
-          periods={workingHours}
-        />
       </SettingsSection>
     </div>
   );

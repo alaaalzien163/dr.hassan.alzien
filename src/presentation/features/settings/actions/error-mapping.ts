@@ -10,8 +10,6 @@ export function toSettingsErrorCode(
       return "not_found";
     case "conflict":
       return "conflict";
-    case "overlap":
-      return "overlap";
     case "permission":
       return "permission";
     case "network":

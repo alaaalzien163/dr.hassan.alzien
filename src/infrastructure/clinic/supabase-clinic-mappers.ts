@@ -6,11 +6,6 @@ import type {
 import {
   isClinicLanguage,
 } from "@/domain/policies/clinic-settings";
-import type {
-  Weekday,
-  WorkingHours,
-  WorkingHoursInput,
-} from "@/domain/entities/working-hours";
 
 import type { Database } from "@/types/database";
 
@@ -18,20 +13,6 @@ export type ClinicSettingsRow =
   Database["public"]["Tables"]["clinic_settings"]["Row"];
 export type ClinicSettingsUpdate =
   Database["public"]["Tables"]["clinic_settings"]["Update"];
-export type WorkingHoursRow =
-  Database["public"]["Tables"]["clinic_working_hours"]["Row"];
-export type WorkingHoursInsert =
-  Database["public"]["Tables"]["clinic_working_hours"]["Insert"];
-export type WorkingHoursUpdate =
-  Database["public"]["Tables"]["clinic_working_hours"]["Update"];
-
-function normalizeTime(value: string): string {
-  return value.slice(0, 5);
-}
-
-function toTimeValue(value: string): string {
-  return `${value}:00`;
-}
 
 export function toClinicSettings(row: ClinicSettingsRow): ClinicSettings {
   return {
@@ -102,34 +83,4 @@ export function toClinicSettingsUpdate(
   }
 
   return update;
-}
-
-export function toWorkingHours(row: WorkingHoursRow): WorkingHours {
-  return {
-    id: row.id,
-    weekday: row.weekday as Weekday,
-    opensAt: normalizeTime(row.opens_at),
-    closesAt: normalizeTime(row.closes_at),
-    createdAt: row.created_at,
-  };
-}
-
-export function toWorkingHoursInsert(
-  input: WorkingHoursInput,
-): WorkingHoursInsert {
-  return {
-    weekday: input.weekday,
-    opens_at: toTimeValue(input.opensAt),
-    closes_at: toTimeValue(input.closesAt),
-  };
-}
-
-export function toWorkingHoursUpdate(
-  input: WorkingHoursInput,
-): WorkingHoursUpdate {
-  return {
-    weekday: input.weekday,
-    opens_at: toTimeValue(input.opensAt),
-    closes_at: toTimeValue(input.closesAt),
-  };
 }

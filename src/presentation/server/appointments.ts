@@ -7,7 +7,6 @@ import { GetAppointmentUseCase } from "@/application/use-cases/appointments/get-
 import { GetAppointmentsForRangeUseCase } from "@/application/use-cases/appointments/get-appointments-for-range.use-case";
 import { ListAppointmentsUseCase } from "@/application/use-cases/appointments/list-appointments.use-case";
 import { GetClinicSettingsSnapshotUseCase } from "@/application/use-cases/dashboard/get-clinic-settings-snapshot.use-case";
-import { GetWorkingHoursUseCase } from "@/application/use-cases/settings/get-working-hours.use-case";
 import {
   APPOINTMENT_RANGE_LIMIT,
   type AppointmentListParams,
@@ -18,7 +17,6 @@ import type {
   AppointmentView,
   AppointmentWithPatient,
 } from "@/domain/entities/appointment";
-import type { WorkingHours } from "@/domain/entities/working-hours";
 import type { AppointmentDataErrorCode } from "@/domain/errors/appointment-error";
 import type { ClinicDataErrorCode } from "@/domain/errors/clinic-data-error";
 import { weekdayOfDateOnly } from "@/domain/policies/appointment";
@@ -29,7 +27,6 @@ import {
 } from "@/domain/policies/clinic-time";
 import { isValidTimeZone } from "@/domain/policies/clinic-settings";
 import { SupabaseClinicSettingsRepository } from "@/infrastructure/clinic/supabase-clinic-settings-repository";
-import { SupabaseWorkingHoursRepository } from "@/infrastructure/clinic/supabase-working-hours-repository";
 import { readSupabaseEnv } from "@/infrastructure/config/env";
 import { SupabaseAppointmentRepository } from "@/infrastructure/appointments/supabase-appointment-repository";
 import { SupabasePatientRepository } from "@/infrastructure/patients/supabase-patient-repository";
@@ -49,7 +46,6 @@ export async function createAppointmentServices() {
   return {
     appointments: new SupabaseAppointmentRepository(client),
     patients: new SupabasePatientRepository(client),
-    workingHours: new SupabaseWorkingHoursRepository(client),
     settings: new SupabaseClinicSettingsRepository(client),
   };
 }
@@ -93,7 +89,6 @@ export interface AppointmentsPageData {
   readonly search: string | null;
   readonly from: string | null;
   readonly to: string | null;
-  readonly workingHours: readonly WorkingHours[];
 }
 
 export const loadAppointmentsPageData = cache(
@@ -115,13 +110,6 @@ export const loadAppointmentsPageData = cache(
       const timeZone = timeZoneResult.value;
       const today = todayDateOnlyInTimeZone(timeZone);
       const date = input.date ?? today;
-      const workingHoursResult = await new GetWorkingHoursUseCase(
-        services.workingHours,
-      ).execute();
-
-      if (!workingHoursResult.ok) {
-        return err(workingHoursResult.error);
-      }
 
       const weekday = weekdayOfDateOnly(date);
       const weekStart =
@@ -203,7 +191,6 @@ export const loadAppointmentsPageData = cache(
         search: input.search,
         from: input.from,
         to: input.to,
-        workingHours: workingHoursResult.value,
       });
     } catch {
       return err("unexpected");
@@ -253,7 +240,6 @@ export const loadAppointmentDetailsPageData = cache(
 export interface AppointmentFormPageData {
   readonly timeZone: string;
   readonly today: string;
-  readonly workingHours: readonly WorkingHours[];
 }
 
 export const loadAppointmentFormPageData = cache(
@@ -270,18 +256,9 @@ export const loadAppointmentFormPageData = cache(
         return timeZoneResult;
       }
 
-      const workingHoursResult = await new GetWorkingHoursUseCase(
-        services.workingHours,
-      ).execute();
-
-      if (!workingHoursResult.ok) {
-        return err(workingHoursResult.error);
-      }
-
       return ok({
         timeZone: timeZoneResult.value,
         today: todayDateOnlyInTimeZone(timeZoneResult.value),
-        workingHours: workingHoursResult.value,
       });
     } catch {
       return err("unexpected");
@@ -309,24 +286,18 @@ export const loadAppointmentEditPageData = cache(
         return timeZoneResult;
       }
 
-      const [appointmentResult, workingHoursResult] = await Promise.all([
-        new GetAppointmentUseCase(services.appointments).execute(appointmentId),
-        new GetWorkingHoursUseCase(services.workingHours).execute(),
-      ]);
+      const appointmentResult = await new GetAppointmentUseCase(
+        services.appointments,
+      ).execute(appointmentId);
 
       if (!appointmentResult.ok) {
         return err(toAppointmentPageErrorCode(appointmentResult.error));
-      }
-
-      if (!workingHoursResult.ok) {
-        return err(workingHoursResult.error);
       }
 
       return ok({
         appointment: appointmentResult.value,
         timeZone: timeZoneResult.value,
         today: todayDateOnlyInTimeZone(timeZoneResult.value),
-        workingHours: workingHoursResult.value,
       });
     } catch {
       return err("unexpected");
