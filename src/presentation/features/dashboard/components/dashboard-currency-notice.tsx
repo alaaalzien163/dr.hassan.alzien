@@ -11,10 +11,6 @@ export interface DashboardCurrencyNoticeProps {
   currency: DashboardCurrency;
 }
 
-/**
- * Missing or invalid currency never produces a guessed symbol. The amounts are
- * rendered as a neutral placeholder and this notice points to the fix.
- */
 export async function DashboardCurrencyNotice({
   locale,
   currency,

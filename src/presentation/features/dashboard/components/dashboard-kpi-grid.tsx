@@ -40,11 +40,11 @@ export async function DashboardKpiGrid({
     currency.code ? formatAmount(value, currency.code, locale) : null;
 
   const items: KpiItem[] = [
-    {
-      key: "todayAppointments",
-      icon: CalendarDays,
-      value: formatCount(summary.todayAppointments, locale),
-    },
+    // {
+    //   key: "todayAppointments",
+    //   icon: CalendarDays,
+    //   value: formatCount(summary.todayAppointments, locale),
+    // },
     {
       key: "completedToday",
       icon: CalendarCheck,
@@ -55,11 +55,11 @@ export async function DashboardKpiGrid({
       icon: CalendarClock,
       value: formatCount(summary.upcomingAppointments, locale),
     },
-    {
-      key: "activePatients",
-      icon: Users,
-      value: formatCount(summary.activePatients, locale),
-    },
+    // {
+    //   key: "activePatients",
+    //   icon: Users,
+    //   value: formatCount(summary.activePatients, locale),
+    // },
     {
       key: "revenueToday",
       icon: Wallet,

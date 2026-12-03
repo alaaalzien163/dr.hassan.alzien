@@ -5,10 +5,10 @@ import type { Locale } from "@/i18n/config";
 
 import { formatClinicDateTime } from "../format";
 import { DashboardCurrencyNotice } from "./dashboard-currency-notice";
-import { DashboardFinancialOverview } from "./dashboard-financial-overview";
+// import { DashboardFinancialOverview } from "./dashboard-financial-overview";
 import { DashboardKpiGrid } from "./dashboard-kpi-grid";
 import { DashboardRecentInvoices } from "./dashboard-recent-invoices";
-import { DashboardTodayAppointments } from "./dashboard-today-appointments";
+// import { DashboardTodayAppointments } from "./dashboard-today-appointments";
 import { DashboardUpcomingAppointments } from "./dashboard-upcoming-appointments";
 
 export interface DashboardContentProps {
@@ -38,14 +38,14 @@ export async function DashboardContent({
 
       <DashboardKpiGrid data={data} locale={locale} />
 
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      {/* <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <DashboardTodayAppointments
           appointments={data.todayAppointments}
           locale={locale}
           timeZone={data.timeZone}
         />
         <DashboardFinancialOverview data={data} locale={locale} />
-      </div>
+      </div> */}
 
       <div className="grid gap-6 xl:grid-cols-2">
         <DashboardUpcomingAppointments
